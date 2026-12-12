@@ -196,7 +196,10 @@ jobs:
           curl -fL -sS --retry 3 --retry-delay 3 \
             -o playit https://github.com/playit-cloud/playit-agent/releases/latest/download/playit-linux-amd64
           chmod +x playit
-          nohup ./playit --secret "$PLAYIT_SECRET" > playit.log 2>&1 &
+          nohup ./playit --secret "$PLAYIT_SECRET" \
+            --socket-path "$RUNNER_TEMP/playitd.sock" \
+            --cert-dir "$RUNNER_TEMP/playit-certs" \
+            > playit.log 2>&1 &
           PLAYIT_PID=$!
           echo "playit PID=$PLAYIT_PID"
 
@@ -206,7 +209,7 @@ jobs:
               tail -n 80 playit.log || true
               exit 1
             fi
-            if grep -qiE 'playit connected|tunnels loaded|tunnel.*(running|active)' playit.log; then
+            if grep -qiE 'playit connected|tunnels loaded|tunnel.*(running|active)|agent registered|connected to playit|playit tunnel state updated' playit.log; then
               echo "playit conectado."
               break
             fi
@@ -214,7 +217,7 @@ jobs:
           done
 
           tail -n 80 playit.log || true
-          if ! grep -qiE 'playit connected|tunnels loaded|tunnel.*(running|active)' playit.log; then
+          if ! grep -qiE 'playit connected|tunnels loaded|tunnel.*(running|active)|agent registered|connected to playit|playit tunnel state updated' playit.log; then
             echo "::warning title=playit sin confirmar::No vi el mensaje de conexión. Revisá https://playit.gg/account/tunnels"
           fi
 
