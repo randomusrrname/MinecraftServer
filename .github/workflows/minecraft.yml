@@ -138,9 +138,12 @@ jobs:
             exit 0
           fi
           python3 - "$OP_USERNAME" <<'PY'
-          import hashlib, json, os, sys, uuid
+          import hashlib, json, os, re, sys, uuid
 
-          name = sys.argv[1]
+          name = sys.argv[1].strip().strip('"').strip("'").strip()
+          if not re.fullmatch(r"[A-Za-z0-9_]{3,16}", name):
+              print(f"::warning title=OP_USERNAME inválido::'{name}' no es un nick de Minecraft válido.")
+              sys.exit(0)
           path = "server/ops.json"
           data = []
           if os.path.exists(path):
