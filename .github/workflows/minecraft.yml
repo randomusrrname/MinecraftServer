@@ -25,7 +25,7 @@ env:
   MC_VERSION: "1.20.6"
   PAPER_BUILD: "151"
   PAPER_SHA256: "4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640"
-  SERVER_MEMORY: "5G"
+  SERVER_MEMORY: "8G"
   # 5h15m. Deja ~35 min para el backup antes del límite de 6h del job.
   STOP_AFTER_SECONDS: "18900"
 
