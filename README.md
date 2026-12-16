@@ -295,7 +295,7 @@ Están en `scripts/plugins.tsv`. El workflow los baja en cada arranque.
 | EssentialsX + EssentialsXSpawn | 2.22.0 | `/sethome`, `/home`, `/tpa`, `/warp`, `/spawn`, `/msg` |
 | AuthMe | 5.7.0 | `/register` y `/login` (obligatorio con `online-mode=false`) |
 | LuckPerms | 5.5.71 | Rangos y permisos |
-| Simple Voice Chat | 2.6.27 | Voz por proximidad (requiere mod en el cliente) |
+| Simple Voice Chat | 2.5.36 | Voz por proximidad (mod 2.5.22 en 1.20.6) |
 | GSit | 3.9.0 | `/sit`, `/lay`, sentarse en escaleras |
 | SkinsRestorer | 15.12.7 | `/skin set <nick>` en servidor no-premium |
 | Chunky | 1.4.40 | Pre-generar chunks (`/chunky start`) |
@@ -329,19 +329,14 @@ Simple Voice Chat necesita **UDP**, no TCP. Para que funcione desde playit:
 1. Creá un segundo túnel en playit, tipo **UDP**, a `127.0.0.1:24454`.
 2. Copiá la dirección completa que te da (incluye puerto).
 3. Agregá el secreto `VOICE_HOST` con esa dirección (ej. `algo.playit.gg:12345`).
-4. En el cliente, instalá la versión de **Simple Voice Chat** que corresponda a
-   tu Minecraft:
+4. En el cliente, instalá **Simple Voice Chat 2.5.22** (Fabric, Forge o
+   NeoForge) y entrá con **Minecraft 1.20.6**.
+5. Probá con `V` (tecla por defecto).
 
-   | Versión de Minecraft | Mod |
-   |---|---|
-   | 1.20.6 | 2.5.x (2.5.22 es la última) |
-   | 1.21.x / 26.x (por ViaVersion) | 2.6.x |
-
-5. Entrá y probá con `V` (tecla por defecto).
-
-El workflow pone `backwards_compatibility=true` para que el plugin acepte tanto
-los mods 2.5.x como los 2.6.x. Sin eso, el cliente 1.20.6 recibe
-"Voice chat is not compatible" y no hay audio.
+El plugin del servidor es **2.5.36** y solo habla con mods **2.5.x**. Los mods
+2.6.x (clientes 1.21+/26.x) no son compatibles: si jugás con una versión más
+nueva que 1.20.6, para usar la voz tenés que entrar con 1.20.6. Si querés voz
+también en clientes nuevos, hay que cambiar el plugin a 2.6.x y usar mod 2.6.x.
 
 Si no te interesa la voz, no configures `VOICE_HOST` y listo; el plugin queda
 cargado pero nadie va a poder conectarse a la voz desde afuera. En Bedrock no

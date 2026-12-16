@@ -255,11 +255,6 @@ jobs:
             fi
           }
 
-          # El plugin 2.6.x solo acepta mods 2.6.x por defecto. Los clientes en
-          # 1.20.6 usan el mod 2.5.x, así que sin esto el handshake falla con
-          # "incompatible voice chat version" y no se escucha nada.
-          set_prop backwards_compatibility true
-
           if [ -n "${VOICE_HOST:-}" ]; then
             set_prop voice_host "$VOICE_HOST"
             echo "voice_host=$VOICE_HOST"
