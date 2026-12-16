@@ -36,9 +36,40 @@ exec 3<>input
 
 if [ "$STOP_AFTER_SECONDS" -gt 0 ] 2>/dev/null; then
   (
-    sleep "$STOP_AFTER_SECONDS"
-    echo "say El servidor se reinicia en 1 minuto. Guardá tu progreso." >&3 || true
-    sleep 60
+    total="$STOP_AFTER_SECONDS"
+    prev="$total"
+
+    big_warning() {
+      local text="$1" color="$2"
+      echo "title @a times 10 70 20" >&3 || true
+      echo "title @a title {\"text\":\"$text\",\"color\":\"$color\"}" >&3 || true
+      echo "title @a subtitle {\"text\":\"Guardá tu progreso\",\"color\":\"gray\"}" >&3 || true
+      echo "tellraw @a [{\"text\":\"[Servidor] \",\"color\":\"aqua\"},{\"text\":\"$text. Guardá tu progreso.\",\"color\":\"yellow\"}]" >&3 || true
+      echo "execute as @a at @s run playsound minecraft:block.note_block.bell master @s ~ ~ ~ 1 1" >&3 || true
+    }
+
+    small_warning() {
+      local text="$1" color="$2"
+      echo "title @a actionbar {\"text\":\"$text\",\"color\":\"$color\"}" >&3 || true
+      echo "execute as @a at @s run playsound minecraft:block.note_block.hat master @s ~ ~ ~ 1 1.4" >&3 || true
+    }
+
+    for p in 300 120 60 30 10 5 4 3 2 1; do
+      if [ "$p" -lt "$total" ]; then
+        sleep $((prev - p))
+        prev="$p"
+        case "$p" in
+          300) big_warning "Reinicio en 5 minutos" gold ;;
+          120) big_warning "Reinicio en 2 minutos" gold ;;
+          60)  big_warning "Reinicio en 1 minuto" yellow ;;
+          30)  small_warning "Reinicio en 30 segundos" yellow ;;
+          10)  small_warning "Reinicio en 10 segundos" red ;;
+          *)   small_warning "Reinicio en $p" red ;;
+        esac
+      fi
+    done
+
+    sleep 1
     echo "stop" >&3 || true
   ) &
   STOP_PID=$!
