@@ -242,18 +242,32 @@ jobs:
           VOICE_HOST: ${{ secrets.VOICE_HOST }}
         run: |
           set -euo pipefail
-          if [ -z "${VOICE_HOST:-}" ]; then
-            exit 0
-          fi
           mkdir -p server/plugins/voicechat
           f="server/plugins/voicechat/voicechat-server.properties"
           touch "$f"
-          if grep -q '^voice_host=' "$f"; then
-            sed -i "s|^voice_host=.*|voice_host=${VOICE_HOST}|" "$f"
+
+          set_prop() {
+            local key="$1" value="$2"
+            if grep -q "^${key}=" "$f"; then
+              sed -i "s|^${key}=.*|${key}=${value}|" "$f"
+            else
+              printf '%s=%s\n' "$key" "$value" >> "$f"
+            fi
+          }
+
+          # El plugin 2.6.x solo acepta mods 2.6.x por defecto. Los clientes en
+          # 1.20.6 usan el mod 2.5.x, así que sin esto el handshake falla con
+          # "incompatible voice chat version" y no se escucha nada.
+          set_prop backwards_compatibility true
+
+          if [ -n "${VOICE_HOST:-}" ]; then
+            set_prop voice_host "$VOICE_HOST"
+            echo "voice_host=$VOICE_HOST"
           else
-            printf 'voice_host=%s\n' "$VOICE_HOST" >> "$f"
+            echo "::warning title=VOICE_HOST vacío::Falta el túnel UDP de playit hacia 127.0.0.1:24454; sin eso la voz no conecta."
           fi
-          echo "voice_host=$VOICE_HOST"
+
+          cat "$f"
 
       - name: Abrir túnel playit.gg
         env:

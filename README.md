@@ -330,11 +330,22 @@ Simple Voice Chat necesita **UDP**, no TCP. Para que funcione desde playit:
 2. Copiá la dirección completa que te da (incluye puerto).
 3. Agregá el secreto `VOICE_HOST` con esa dirección (ej. `algo.playit.gg:12345`).
 4. En el cliente, instalá la versión de **Simple Voice Chat** que corresponda a
-   tu Minecraft (mod de Fabric/Forge/NeoForge).
+   tu Minecraft:
+
+   | Versión de Minecraft | Mod |
+   |---|---|
+   | 1.20.6 | 2.5.x (2.5.22 es la última) |
+   | 1.21.x / 26.x (por ViaVersion) | 2.6.x |
+
 5. Entrá y probá con `V` (tecla por defecto).
 
+El workflow pone `backwards_compatibility=true` para que el plugin acepte tanto
+los mods 2.5.x como los 2.6.x. Sin eso, el cliente 1.20.6 recibe
+"Voice chat is not compatible" y no hay audio.
+
 Si no te interesa la voz, no configures `VOICE_HOST` y listo; el plugin queda
-cargado pero nadie va a poder conectarse a la voz desde afuera.
+cargado pero nadie va a poder conectarse a la voz desde afuera. En Bedrock no
+hay voz por proximidad: el mod no existe para esa edición.
 
 ---
 
