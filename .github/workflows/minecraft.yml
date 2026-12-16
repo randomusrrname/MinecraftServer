@@ -128,6 +128,70 @@ jobs:
           fi
           rm -rf restore
 
+      - name: Configurar Geyser y Floodgate (Bedrock)
+        env:
+          BEDROCK_HOST: ${{ secrets.BEDROCK_HOST }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          base = pathlib.Path("server/plugins")
+
+          # Geyser: se escribe lo mínimo y él completa el resto con sus defaults.
+          # transport=nethernet: desde Bedrock 26.60 el cliente ya no usa RakNet, así que
+          # el túnel tiene que reenviar TCP (señalización) y UDP (juego) en el mismo puerto.
+          # advertise-addresses: el runner está detrás de playit, así que hay que decirle
+          # a los clientes la dirección pública del túnel (no la IP privada del runner).
+          public = os.environ.get("BEDROCK_HOST", "").strip()
+          text = "bedrock:\n  port: 19132\n  transport: nethernet\n"
+          if public:
+              text += '  signaling:\n    advertise-addresses:\n      - "%s"\n' % public
+          else:
+              print("::warning title=BEDROCK_HOST vacío::Geyser anunciará la IP del runner y los clientes Bedrock no van a poder entrar.")
+          text += "java:\n  auth-type: floodgate\n"
+
+          geyser = base / "Geyser-Spigot" / "config.yml"
+          geyser.parent.mkdir(parents=True, exist_ok=True)
+          geyser.write_text(text, encoding="utf-8")
+
+          # Floodgate: prefijo "." (el que recomienda Floodgate), así los nicks de
+          # Bedrock quedan como ".Nombre". AuthMe tiene que aceptar el punto.
+          floodgate = base / "floodgate" / "config.yml"
+          if floodgate.exists():
+              text = floodgate.read_text(encoding="utf-8")
+              text = re.sub(r"^username-prefix:.*$", 'username-prefix: "."', text, flags=re.M)
+          else:
+              floodgate.parent.mkdir(parents=True, exist_ok=True)
+              text = 'username-prefix: "."\nreplace-spaces: true\n'
+          floodgate.write_text(text, encoding="utf-8")
+
+          # AuthMe: por un lado todo lo que llega por Geyser viene de 127.0.0.1, así que
+          # el default de 1 registro por IP bloquearía al segundo jugador de Bedrock.
+          # Por el otro, hay que permitir el punto del prefijo de Floodgate en el nick.
+          authme = base / "AuthMe" / "config.yml"
+          if authme.exists():
+              text = authme.read_text(encoding="utf-8")
+              text = re.sub(r"^(\s*)maxRegPerIp:.*$", r"\g<1>maxRegPerIp: 0", text, flags=re.M)
+              text = re.sub(
+                  r"^(\s*)allowedNicknameCharacters:.*$",
+                  r"\g<1>allowedNicknameCharacters: '[a-zA-Z0-9_.]*'",
+                  text,
+                  flags=re.M,
+              )
+          else:
+              authme.parent.mkdir(parents=True, exist_ok=True)
+              text = (
+                  "settings:\n"
+                  "  restrictions:\n"
+                  "    maxRegPerIp: 0\n"
+                  "    allowedNicknameCharacters: '[a-zA-Z0-9_.]*'\n"
+              )
+          authme.write_text(text, encoding="utf-8")
+
+          print(f"Geyser 19132/TCP+UDP, anuncio: {public or '(sin BEDROCK_HOST)'}, Floodgate '.', AuthMe maxRegPerIp 0")
+          PY
+
       - name: Configurar administrador (OP)
         env:
           OP_USERNAME: ${{ secrets.OP_USERNAME }}

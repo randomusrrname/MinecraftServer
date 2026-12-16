@@ -103,6 +103,20 @@ El workflow necesita `contents: write` (Releases) y `actions: write`
 El agente corre dentro del runner, así que `127.0.0.1:25565` es el servidor
 correcto. No hace falta abrir puertos en ningún router.
 
+### Bedrock (celular, consola, Windows Bedrock)
+
+Geyser necesita **TCP y UDP en el mismo puerto**: desde Bedrock 26.60 la
+señalización (para encontrar el servidor) va por TCP y el juego por UDP. Creá un
+túnel con protocolo **TCP+UDP** ("Both"):
+
+- Tipo: **Custom** con protocolo **TCP+UDP**.
+- Origen/local: `127.0.0.1:19132`.
+- Asignalo al mismo agente.
+
+Guardá la dirección pública completa (`host:puerto`) y cargala en el secreto
+`BEDROCK_HOST`. Si el túnel es solo UDP, los clientes de Bedrock actuales no van
+a poder entrar aunque el puerto esté abierto.
+
 ---
 
 ## 4. Secretos
@@ -115,6 +129,7 @@ En **Settings > Secrets and variables > Actions > New repository secret**:
 | `BACKUP_PASSPHRASE` | Muy recomendado | Cifra el backup con AES256. Sin esto, el mundo y la base de AuthMe quedan públicos si el repo es público. |
 | `OP_USERNAME` | Recomendado | Tu nombre exacto de Minecraft. Al entrar vas a ser OP (nivel 4). |
 | `VOICE_HOST` | Opcional | Dirección `host:puerto` del túnel UDP de Simple Voice Chat. |
+| `BEDROCK_HOST` | Para Bedrock | Dirección `host:puerto` del túnel TCP+UDP de Geyser (ej. `147.185.221.218:57840`). Sin esto Geyser anuncia la IP del runner y no se puede entrar desde Bedrock. |
 
 Notas:
 
@@ -163,6 +178,20 @@ Después, cada vez que entres:
 ```
 
 Si no podés moverte, romper bloques ni usar comandos, es que no iniciaste sesión.
+
+### Desde Bedrock (celular, consola o Windows)
+
+1. En Minecraft Bedrock: **Jugar > Servidores > Añadir servidor**.
+2. Dirección: el `host:puerto` de `BEDROCK_HOST` (el túnel **TCP+UDP**).
+3. La primera vez puede salir un aviso de conexión no segura ("trust on first
+   use"): aceptalo.
+4. Entrás como `.TuNombre` (Floodgate agrega el punto). AuthMe te pide
+   `/register` / `/login` igual que a los de Java.
+5. La voz por proximidad no existe en Bedrock: el mod no está disponible para
+   esa edición.
+
+Si Bedrock dice "no se pudo conectar", revisá que el túnel sea **TCP+UDP** y que
+`BEDROCK_HOST` tenga el puerto correcto.
 
 ---
 
@@ -271,6 +300,8 @@ Están en `scripts/plugins.tsv`. El workflow los baja en cada arranque.
 | SkinsRestorer | 15.12.7 | `/skin set <nick>` en servidor no-premium |
 | Chunky | 1.4.40 | Pre-generar chunks (`/chunky start`) |
 | GrimAC | 2.3.75 | Anticheat: bloquea hacks (sin baneos automáticos) |
+| Geyser-Spigot | 2.12.2 | Puente Bedrock ↔ Java (TCP+UDP en 19132) |
+| Floodgate | 2.2.5 | Deja entrar a Bedrock sin cuenta Java (prefijo `.` en el nick) |
 | CoreProtect CE | 25.0 | `/co i`, `/co rollback` |
 | ViaVersion | 5.13.0 | Clientes más nuevos que 1.20.6 (hasta 26.4) |
 | ViaBackwards | 5.13.0 | Clientes más viejos que 1.20.6 |
@@ -278,6 +309,12 @@ Están en `scripts/plugins.tsv`. El workflow los baja en cada arranque.
 
 Para agregar un plugin propio: poné el `.jar` en `custom-plugins/` y commitealo.
 El workflow lo copia a `server/plugins/`.
+
+El workflow reescribe tres configs en cada arranque, así que no hace falta
+tocarlas a mano: `plugins/Geyser-Spigot/config.yml` (puerto 19132, NetherNet y la
+dirección pública), `plugins/floodgate/config.yml` (prefijo `.`) y
+`plugins/AuthMe/config.yml` (máximo de registros por IP y punto permitido en el
+nick).
 
 Paper 1.20.6 está **EOL**. Los plugins de arriba son compatibles con esa versión;
 ViaVersion se actualizó para que entren clientes nuevos. Si algún día migrás a
