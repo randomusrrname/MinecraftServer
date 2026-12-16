@@ -178,8 +178,10 @@ Si configuraste `OP_USERNAME`, entrás como OP. Algunos comandos útiles:
 | `/co i`, `/co rollback` | CoreProtect: investigar/revertir grief. |
 | `/sit`, `/lay` | GSit. |
 
-GriefPrevention protege con **pala de oro**: click derecho en el suelo y después
-en la esquina opuesta. Para confiar en alguien, usá `/trust <nombre>`.
+Este servidor está configurado como **semi-anarquía**: griefing, robos y PvP
+están permitidos; no hay claims ni lápidas (al morir se dropea todo). Los
+clientes modificados están bloqueados por GrimAC. AuthMe sigue siendo
+obligatorio para proteger las cuentas en modo no-premium.
 
 Si agregás OPs o cambiás configuraciones de plugins, el backup las guarda para el
 próximo run.
@@ -262,12 +264,13 @@ Están en `scripts/plugins.tsv`. El workflow los baja en cada arranque.
 | Plugin | Versión | Para qué |
 |---|---|---|
 | EssentialsX + EssentialsXSpawn | 2.22.0 | `/sethome`, `/home`, `/tpa`, `/warp`, `/spawn`, `/msg` |
-| GriefPrevention | 16.18.4 | Proteger casas/cofres con pala de oro |
-| AxGraves | 1.32.2 | Tumba con los ítems al morir |
 | AuthMe | 5.7.0 | `/register` y `/login` (obligatorio con `online-mode=false`) |
 | LuckPerms | 5.5.71 | Rangos y permisos |
 | Simple Voice Chat | 2.6.27 | Voz por proximidad (requiere mod en el cliente) |
 | GSit | 3.9.0 | `/sit`, `/lay`, sentarse en escaleras |
+| SkinsRestorer | 15.12.7 | `/skin set <nick>` en servidor no-premium |
+| Chunky | 1.4.40 | Pre-generar chunks (`/chunky start`) |
+| GrimAC | 2.3.75 | Anticheat: bloquea hacks (sin baneos automáticos) |
 | CoreProtect CE | 25.0 | `/co i`, `/co rollback` |
 | ViaVersion | 5.13.0 | Clientes más nuevos que 1.20.6 (hasta 26.4) |
 | ViaBackwards | 5.13.0 | Clientes más viejos que 1.20.6 |
