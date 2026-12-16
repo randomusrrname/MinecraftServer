@@ -64,7 +64,7 @@ if [ "$STOP_AFTER_SECONDS" -gt 0 ] 2>/dev/null; then
           60)  big_warning "Reinicio en 1 minuto" yellow ;;
           30)  small_warning "Reinicio en 30 segundos" yellow ;;
           10)  small_warning "Reinicio en 10 segundos" red ;;
-          *)   small_warning "Reinicio en $p" red ;;
+          *)   small_warning "Reinicio en $p segundos" red ;;
         esac
       fi
     done
